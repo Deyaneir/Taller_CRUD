@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Productos - Taller Spring Boot</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🎬 Taller Spring Boot + MySQL</h1>
+            <ul>
+                <li><a href="/">Películas</a></li>
+                <li><a href="/productos" class="active">Productos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <% if (typeof error !== 'undefined') { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <section class="form-section">
+            <h2>➕ Agregar Nuevo Producto</h2>
+            <form id="productoForm" method="POST" action="/productos/agregar">
+                <div class="form-grid">
+                    <input type="text" name="nombre" placeholder="Nombre" required>
+                    <input type="text" name="categoria" placeholder="Categoría" required>
+                    <input type="number" name="precio" placeholder="Precio" step="0.01" required>
+                    <input type="number" name="stock" placeholder="Stock" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Agregar Producto</button>
+            </form>
+        </section>
+
+        <section class="table-section">
+            <h2>📦 Productos Registrados</h2>
+            <% if (productos && productos.length > 0) { %>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% productos.forEach(producto => { %>
+                                <tr>
+                                    <td><%= producto.id %></td>
+                                    <td><%= producto.nombre %></td>
+                                    <td><span class="badge"><%= producto.categoria %></span></td>
+                                    <td>$<%= producto.precio.toFixed(2) %></td>
+                                    <td><%= producto.stock > 10 ? '<span class="stock-high">' + producto.stock + '</span>' : (producto.stock > 3 ? '<span class="stock-med">' + producto.stock + '</span>' : '<span class="stock-low">' + producto.stock + '</span>') %></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-edit" onclick="editarProducto(<%= producto.id %>)">✏️ Editar</button>
+                                        <button class="btn btn-sm btn-delete" onclick="eliminarProducto(<%= producto.id %>)">🗑️ Eliminar</button>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="empty-state">No hay productos registrados</p>
+            <% } %>
+        </section>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>

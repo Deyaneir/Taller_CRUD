@@ -1,0 +1,4 @@
+###Eliminar Pelicula
+DELETE http://localhost:8080/api/peliculas/17
+
+GET http://localhost:8080/api/peliculas

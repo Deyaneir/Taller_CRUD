@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  mysql_principal:
+    container_name: taller_db_principal
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../proyecto-prueba2/peliculas.sql:/docker-entrypoint-initdb.d/01-peliculas.sql
+      - ../proyecto-prueba2/productos.sql:/docker-entrypoint-initdb.d/02-productos.sql
+    networks:
+      - taller-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command: --server-id=1 --log-bin=mysql-bin --binlog-do-db=cine --binlog-do-db=productosdb
+
+  taller-api:
+    build: .
+    container_name: taller_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql_principal:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_principal:3306/cine?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    networks:
+      - taller-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/peliculas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cliente-nodejs:
+    build: ./cliente-nodejs
+    container_name: taller_cliente_nodejs
+    ports:
+      - "3000:3000"
+    depends_on:
+      - taller-api
+    environment:
+      API_URL: http://taller-api:8080/api
+      PORT: 3000
+    networks:
+      - taller-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+
+networks:
+  taller-network:
+    driver: bridge
